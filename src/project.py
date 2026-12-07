@@ -5,8 +5,8 @@ import random
 
 def main ():
     pygame.init()
-
-    screen = pygame.display.set_mode((960,540))
+    pygame.display.set_caption("Whack A Mole")
+    screen = pygame.display.set_mode((700,800))
 
     running = True
     while running:
