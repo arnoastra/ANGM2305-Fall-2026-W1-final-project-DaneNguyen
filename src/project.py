@@ -82,10 +82,12 @@ def spawn_mole(holes):
     hole["hit_timer"] = 0
 
 def redraw_window(screen, images, holes, mouse_pos):
-    screen.fill((0, 50, 0))
+    screen.fill((0, 120, 20))
 
     for hole in holes:
         x, y = hole["rect"].center
+
+        screen.blit(images["hole"], hole["rect"])
 
         if hole["mole_type"] is not None:
             if hole["hit"]:
@@ -98,8 +100,7 @@ def redraw_window(screen, images, holes, mouse_pos):
                 center=(x, y - 55)
             )
             screen.blit(mole_image, mole_rect)
-
-        screen.blit(images["hole"], hole["rect"])
+       
 
     mallet_rect = images["mallet"].get_rect(
         center=mouse_pos
