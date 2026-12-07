@@ -57,6 +57,7 @@ def create_holes(images):
                 "mole_type": None,
                 "hit": False,
                 "hit_timer": 0,
+                "spawn_time": 0,
             })
 
     return holes
@@ -80,6 +81,8 @@ def spawn_mole(holes):
     hole["mole_type"] = mole_type
     hole["hit"] = False
     hole["hit_timer"] = 0
+    hole["spawn_time"] = pygame.time.get_ticks()
+    hole["lifetime"] = random.randint(1200,2500)
 
 def redraw_window(screen, images, holes, mouse_pos):
     screen.fill((0, 120, 20))
@@ -118,12 +121,7 @@ def handle_click(holes, mouse_pos):
             continue
 
         x, y = hole["rect"].center
-        mole_rect = pygame.Rect(
-            x - 45,
-            y - 100,
-            90,
-            90
-        )
+        mole_rect = pygame.Rect(x - 45, y - 100, 90, 90)
 
         if mole_rect.collidepoint(mouse_pos):
             hole["hit"] = True
@@ -148,6 +146,10 @@ def main ():
 
     SPAWN_DELAY = 1000
     HIT_DISPLAY_TIME = 400
+    MIN_SPAWN_DELAY = 500
+    MAX_SPAWN_DELAY = 1500
+    
+    next_spawn_time = pygame.time.get_ticks() + random.randint(MIN_SPAWN_DELAY, MAX_SPAWN_DELAY)
 
     while running:
         clock.tick(FPS)
@@ -162,15 +164,20 @@ def main ():
                 if event.button == 1:
                     handle_click(holes, mouse_pos)
 
-        if current_time - last_spawn >= SPAWN_DELAY:
+        if current_time >= next_spawn_time:
             spawn_mole(holes)
-            last_spawn = current_time
+            next_spawn_time = current_time + random.randint(MIN_SPAWN_DELAY,MAX_SPAWN_DELAY)
+
 
         for hole in holes:
+            if hole["mole_type"] is None:
+                continue
             if hole["hit"]:
                 if current_time - hole["hit_timer"] >= HIT_DISPLAY_TIME:
                     hole["mole_type"] = None
                     hole["hit"] = False
+            elif current_time - hole["spawn_time"] >= hole["lifetime"]:
+                hole["mole_type"] = None
         
         redraw_window(screen, images, holes, mouse_pos)
 
