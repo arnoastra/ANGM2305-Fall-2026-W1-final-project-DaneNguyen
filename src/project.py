@@ -39,6 +39,27 @@ def load_images():
 
     return images
 
+def create_holes(images):
+    holes = []
+
+    columns = [130, 350, 570]
+    rows = [200, 400, 600]
+
+    for row in rows:
+        for column in columns:
+            hole_image = images["hole"]
+            hole_rect = hole_image.get_rect(
+                center=(column, row + 25)
+            )
+
+            holes.append({
+                "rect": hole_rect,
+                "mole_type": None,
+                "hit": False,
+                "hit_timer": 0,
+            })
+
+    return holes
 
 def main ():
     pygame.init()
