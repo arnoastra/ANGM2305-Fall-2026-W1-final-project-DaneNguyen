@@ -84,9 +84,11 @@ def spawn_mole(holes):
     hole["spawn_time"] = pygame.time.get_ticks()
     hole["lifetime"] = random.randint(1200,2500)
 
-def redraw_window(screen, images, holes, mouse_pos):
+def redraw_window(screen, images, holes, mouse_pos, score, font):
     screen.fill((0, 120, 20))
+    score_text = font.render(f"Score: {score}",True,(255, 255, 255))
 
+    screen.blit(score_text, (20, 20))
     for hole in holes:
         x, y = hole["rect"].center
 
@@ -126,9 +128,15 @@ def handle_click(holes, mouse_pos):
         if mole_rect.collidepoint(mouse_pos):
             hole["hit"] = True
             hole["hit_timer"] = pygame.time.get_ticks()
-
-            print("Hit:", hole["mole_type"])
-            return
+            
+            if hole["mole_type"] == "mole":
+                return 1
+            elif hole["mole_type"] == "goodmole":
+                return 5
+            elif hole["mole_type"] == "badmole":
+                return -3
+                
+    return 0
 
 def main ():
     pygame.init()
@@ -138,6 +146,8 @@ def main ():
     clock = pygame.time.Clock()
     images = load_images()
     holes = create_holes(images)
+    score = 0
+    font = pygame.font.Font(None,40)
 
     pygame.mouse.set_visible(False)
 
@@ -162,7 +172,8 @@ def main ():
                 running = False
             if event.type ==pygame.MOUSEBUTTONDOWN:
                 if event.button == 1:
-                    handle_click(holes, mouse_pos)
+                    points = handle_click(holes, mouse_pos)
+                    score += points
 
         if current_time >= next_spawn_time:
             spawn_mole(holes)
@@ -179,7 +190,7 @@ def main ():
             elif current_time - hole["spawn_time"] >= hole["lifetime"]:
                 hole["mole_type"] = None
         
-        redraw_window(screen, images, holes, mouse_pos)
+        redraw_window(screen, images, holes, mouse_pos, score, font)
 
     pygame.mouse.set_visible(True)
     pygame.quit()
