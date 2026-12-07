@@ -21,6 +21,25 @@ def load_image(filename, size):
     return image
 
 
+def load_images():
+    images = {
+        "hole": load_image("hole.png", (150, 48)),
+
+        "mole": load_image("mole.png", (90, 90)),
+        "mole_hit": load_image("mole_hit.png", (90, 90)),
+
+        "goodmole": load_image("goodmole.png", (90, 90)),
+        "goodmole_hit": load_image("goodmole_hit.png", (90, 90)),
+
+        "badmole": load_image("badmole.png", (90, 90)),
+        "badmole_hit": load_image("badmole_hit.png", (90, 90)),
+
+        "mallet": load_image("mallet.png", (75, 90)),
+    }
+
+    return images
+
+
 def main ():
     pygame.init()
     pygame.display.set_caption("Whack A Mole")
