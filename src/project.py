@@ -8,13 +8,25 @@ FPS = 60
 ROOT = Path(__file__).resolve().parent.parent
 IMAGE_DIR = ROOT/"assets"/"images"
 
+def load_image(filename, size):
+    path = IMAGE_DIR / filename
+
+    image = pygame.image.load(str(path)).convert_alpha()
+
+    bounds = image.get_bounding_rect()
+    image = image.subsurface(bounds).copy()
+
+    image = pygame.transform.smoothscale(image, size)
+
+    return image
+
+
 def main ():
     pygame.init()
     pygame.display.set_caption("Whack A Mole")
     screen = pygame.display.set_mode((700,800))
 
     running = True
-    FPS = 60
     clock = pygame.time.Clock()
 
     
