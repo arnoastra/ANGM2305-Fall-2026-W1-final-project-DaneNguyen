@@ -61,6 +61,27 @@ def create_holes(images):
 
     return holes
 
+def spawn_mole(holes):
+    available_holes = [
+        hole for hole in holes
+        if hole["mole_type"] is None
+    ]
+
+    if not available_holes:
+        return
+
+    hole = random.choice(available_holes)
+
+    mole_type = random.choices(
+        ["mole", "goodmole", "badmole"],
+        weights=[70, 20, 10]
+    )[0]
+
+    hole["mole_type"] = mole_type
+    hole["hit"] = False
+    hole["hit_timer"] = 0
+
+
 def main ():
     pygame.init()
     pygame.display.set_caption("Whack A Mole")
