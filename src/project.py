@@ -136,15 +136,44 @@ def main ():
     pygame.display.set_caption("Whack A Mole")
     screen = pygame.display.set_mode((WIDTH,HEIGHT))
 
-    running = True
     clock = pygame.time.Clock()
+    images = load_images()
+    holes = create_holes(images)
+
+    pygame.mouse.set_visible(False)
+
+    running = True
+    last_spawn = pygame.time.get_ticks()
+
+    SPAWN_DELAY = 1000
+    HIT_DISPLAY_TIME = 400
 
     while running:
         clock.tick(FPS)
+
+        current_time = pygame.time.get_ticks()
+        mouse_pos = pygame.mouse.get_pos()
+
         for event in pygame.event.get():
             if event.type ==pygame.QUIT:
                 running = False
-        redraw_window(screen, images, holes)
+            if event.type ==pygame.MOUSEBUTTONDOWN:
+                if event.button == 1:
+                    handle_click(holes, mouse_pos)
+
+        if current_time - last_spawn >= SPAWN_DELAY:
+            spawn_mole(holes)
+            last_spawn = current_time
+
+        for hole in holes:
+            if hole["hit"]:
+                if current_time - hole["hit_timer"] >= HIT_DISPLAY_TIME:
+                    hole["mole_type"] = None
+                    hole["hit"] = False
+        
+        redraw_window(screen, images, holes, mouse_pos)
+
+    pygame.mouse.set_visible(True)
     pygame.quit()
 
 
