@@ -81,26 +81,49 @@ def spawn_mole(holes):
     hole["hit"] = False
     hole["hit_timer"] = 0
 
+def redraw_window(screen, images, holes, mouse_pos):
+    screen.fill((0, 50, 0))
+
+    for hole in holes:
+        x, y = hole["rect"].center
+
+        if hole["mole_type"] is not None:
+            if hole["hit"]:
+                mole_name = hole["mole_type"] + "_hit"
+            else:
+                mole_name = hole["mole_type"]
+
+            mole_image = images[mole_name]
+            mole_rect = mole_image.get_rect(
+                center=(x, y - 55)
+            )
+            screen.blit(mole_image, mole_rect)
+
+        screen.blit(images["hole"], hole["rect"])
+
+    mallet_rect = images["mallet"].get_rect(
+        center=mouse_pos
+    )
+    screen.blit(images["mallet"], mallet_rect)
+
+    pygame.display.flip()
+
 
 def main ():
     pygame.init()
     pygame.display.set_caption("Whack A Mole")
-    screen = pygame.display.set_mode((700,800))
+    screen = pygame.display.set_mode((WIDTH,HEIGHT))
 
     running = True
     clock = pygame.time.Clock()
 
-    
-    def redraw_window():
-        screen.fill((0,50,0))
-        pygame.display.update()
-
     while running:
         clock.tick(FPS)
-        redraw_window()
+        
         for event in pygame.event.get():
             if event.type ==pygame.QUIT:
                 running = False
+        redraw_window(screen, images, holes)
     pygame.quit()
 
 
