@@ -108,6 +108,28 @@ def redraw_window(screen, images, holes, mouse_pos):
 
     pygame.display.flip()
 
+def handle_click(holes, mouse_pos):
+    for hole in holes:
+        if hole["mole_type"] is None:
+            continue
+
+        if hole["hit"]:
+            continue
+
+        x, y = hole["rect"].center
+        mole_rect = pygame.Rect(
+            x - 45,
+            y - 100,
+            90,
+            90
+        )
+
+        if mole_rect.collidepoint(mouse_pos):
+            hole["hit"] = True
+            hole["hit_timer"] = pygame.time.get_ticks()
+
+            print("Hit:", hole["mole_type"])
+            return
 
 def main ():
     pygame.init()
@@ -119,7 +141,6 @@ def main ():
 
     while running:
         clock.tick(FPS)
-        
         for event in pygame.event.get():
             if event.type ==pygame.QUIT:
                 running = False
