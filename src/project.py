@@ -83,6 +83,27 @@ def spawn_mole(holes):
     hole["spawn_time"] = pygame.time.get_ticks()
     hole["lifetime"] = random.randint(1200,2500)
 
+def draw_start_menu(screen, images, font):
+    screen.fill((0, 120, 20))
+    title_font = pygame.font.Font(None, 85)
+    title_text = title_font.render("Whack A Mole!", True, (255, 255, 255))
+    screen.blit(title_text, title_text.get_rect(center=(WIDTH // 2, 120)))
+
+    instructions = font.render("Let's get whacky! Get as many points as you can!", True, (255, 255, 255))
+    screen.blit(instructions, instructions.get_rect(center=(WIDTH // 2, 200)))
+    mole_types = [("mole", "Mole: +1 Point"), ("goodmole", "Good Mole: +5 Points"), ("badmole", "Bad Mole: -3 Points")] 
+    y = 320
+
+    for mole_name, description in mole_types:
+        screen.blit(images[mole_name], images[mole_name].get_rect(center=(150, y)))
+        mole_text = font.render(description, True, (255, 255, 255))
+        screen.blit(mole_text,mole_text.get_rect(midleft=(230, y))) 
+        y += 120
+
+    start_text = font.render("Press SPACE to Start", True, (255, 255, 255))
+    screen.blit(start_text, start_text.get_rect(center=(WIDTH // 2, 720)))
+    pygame.display.flip()
+
 def redraw_window(screen, images, holes, mouse_pos, score, font, time_left, game_over):
     screen.fill((0, 120, 20))
     score_text = font.render(f"Score: {score}",True,(255, 255, 255))
@@ -173,6 +194,7 @@ def main ():
     start_time = pygame.time.get_ticks()
     time_left = GAME_DURATION
     game_over = False
+    start_menu = True
 
     pygame.mouse.set_visible(False)
 
@@ -191,8 +213,10 @@ def main ():
 
         current_time = pygame.time.get_ticks()
         mouse_pos = pygame.mouse.get_pos()
-        elasped_time = (current_time - start_time) // 1000
-        time_left = max(0, GAME_DURATION - elasped_time)
+
+        if not start_menu and not game_over:
+            elasped_time = (current_time - start_time) // 1000
+            time_left = max(0, GAME_DURATION - elasped_time)
 
         if time_left ==0: 
             game_over = True
@@ -205,7 +229,10 @@ def main ():
                     points = handle_click(holes, mouse_pos, sounds)
                     score += points
             if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_SPACE and game_over:
+                if event.key == pygame.K_SPACE:
+                    if start_menu or game_over:
+                        start_menu = False
+                        game_over = False
                     score = 0
                     start_time = current_time
                     time_left = GAME_DURATION
@@ -213,7 +240,7 @@ def main ():
                     holes = create_holes(images)
                     next_spawn_time = current_time + random.randint(MIN_SPAWN_DELAY, MAX_SPAWN_DELAY)
 
-        if not game_over and current_time >= next_spawn_time:
+        if not start_menu and not game_over and current_time >= next_spawn_time:
             spawn_mole(holes)
             next_spawn_time = current_time + random.randint(MIN_SPAWN_DELAY,MAX_SPAWN_DELAY)
 
@@ -227,8 +254,11 @@ def main ():
                     hole["hit"] = False
             elif current_time - hole["spawn_time"] >= hole["lifetime"]:
                 hole["mole_type"] = None
-        
-        redraw_window(screen, images, holes, mouse_pos, score, font, time_left, game_over)
+
+        if start_menu:
+            draw_start_menu(screen, images, font)
+        else:
+            redraw_window(screen, images, holes, mouse_pos, score, font, time_left, game_over)
 
     pygame.mouse.set_visible(True)
     pygame.quit()
