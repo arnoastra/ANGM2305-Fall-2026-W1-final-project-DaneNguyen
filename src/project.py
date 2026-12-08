@@ -84,7 +84,7 @@ def spawn_mole(holes):
     hole["spawn_time"] = pygame.time.get_ticks()
     hole["lifetime"] = random.randint(1200,2500)
 
-def redraw_window(screen, images, holes, mouse_pos, score, font, time_left):
+def redraw_window(screen, images, holes, mouse_pos, score, font, time_left, game_over):
     screen.fill((0, 120, 20))
     score_text = font.render(f"Score: {score}",True,(255, 255, 255))
     timer_text = font.render(f"Time: {time_left}", True,(255, 255, 255))
@@ -104,17 +104,22 @@ def redraw_window(screen, images, holes, mouse_pos, score, font, time_left):
                 mole_name = hole["mole_type"]
 
             mole_image = images[mole_name]
-            mole_rect = mole_image.get_rect(
-                center=(x, y - 55)
-            )
+            mole_rect = mole_image.get_rect(center=(x, y - 55))
             screen.blit(mole_image, mole_rect)
        
 
-    mallet_rect = images["mallet"].get_rect(
-        center=mouse_pos
-    )
+    mallet_rect = images["mallet"].get_rect(center=mouse_pos)
     screen.blit(images["mallet"], mallet_rect)
 
+    if game_over:
+        overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 180))
+        screen.blit(overlay, (0, 0))
+        game_over_font = pygame.font.Font(None, 80)
+        game_over_text = game_over_font.render("GAME OVER!", True, (255, 255, 255))
+        final_score_text = font.render(f"Final Score:{score}", True, (255, 255, 255))
+        screen.blit(game_over_text, game_over_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 50)))
+        screen.blit(final_score_text, final_score_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 30)))
     pygame.display.flip()
 
 def handle_click(holes, mouse_pos):
@@ -152,7 +157,7 @@ def main ():
     score = 0
     font = pygame.font.Font(None,40)
 
-    GAME_DURATION = 30
+    GAME_DURATION = 3
     start_time = pygame.time.get_ticks()
     time_left = GAME_DURATION
     game_over = False
@@ -203,7 +208,7 @@ def main ():
             elif current_time - hole["spawn_time"] >= hole["lifetime"]:
                 hole["mole_type"] = None
         
-        redraw_window(screen, images, holes, mouse_pos, score, font, time_left)
+        redraw_window(screen, images, holes, mouse_pos, score, font, time_left, game_over)
 
     pygame.mouse.set_visible(True)
     pygame.quit()
