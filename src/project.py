@@ -90,6 +90,7 @@ def spawn_mole(holes):
     hole["spawn_time"] = pygame.time.get_ticks()
     hole["lifetime"] = random.randint(1200,2500)
 
+# Draw the title, instructions, mole sprites, and their point values.
 def draw_start_menu(screen, images, font):
     screen.fill((0, 120, 20))
     title_font = pygame.font.Font(None, 85)
@@ -111,6 +112,7 @@ def draw_start_menu(screen, images, font):
     screen.blit(start_text, start_text.get_rect(center=(WIDTH // 2, 720)))
     pygame.display.flip()
 
+# Draw the gameplay screen, HUD, mallets, and Game Over screen.
 def redraw_window(screen, images, holes, mouse_pos, score, font, time_left, game_over):
     screen.fill((0, 120, 20))
     score_text = font.render(f"Score: {score}",True,(255, 255, 255))
@@ -153,6 +155,7 @@ def redraw_window(screen, images, holes, mouse_pos, score, font, time_left, game
 
     pygame.display.flip()
 
+# Check for mole hits, play audio feedback, and return the points earned.
 def handle_click(holes, mouse_pos, sounds):
     for hole in holes:
         if hole["mole_type"] is None:
@@ -179,6 +182,7 @@ def handle_click(holes, mouse_pos, sounds):
                 
     return 0
 
+# Initialize the game and manage the main gameplay loop.
 def main ():
     pygame.init()
     pygame.mixer.init()
@@ -215,6 +219,7 @@ def main ():
     
     next_spawn_time = pygame.time.get_ticks() + random.randint(MIN_SPAWN_DELAY, MAX_SPAWN_DELAY)
 
+    # Main gameplay loop: update input, timin, game logic, and rendering.
     while running:
         clock.tick(FPS)
 
