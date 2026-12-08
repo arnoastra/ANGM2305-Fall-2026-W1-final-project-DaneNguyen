@@ -84,9 +84,12 @@ def spawn_mole(holes):
     hole["spawn_time"] = pygame.time.get_ticks()
     hole["lifetime"] = random.randint(1200,2500)
 
-def redraw_window(screen, images, holes, mouse_pos, score, font):
+def redraw_window(screen, images, holes, mouse_pos, score, font, time_left):
     screen.fill((0, 120, 20))
     score_text = font.render(f"Score: {score}",True,(255, 255, 255))
+    timer_text = font.render(f"Time: {time_left}", True,(255, 255, 255))
+
+    screen.blit(timer_text, (550,20))
 
     screen.blit(score_text, (20, 20))
     for hole in holes:
@@ -149,6 +152,11 @@ def main ():
     score = 0
     font = pygame.font.Font(None,40)
 
+    GAME_DURATION = 30
+    start_time = pygame.time.get_ticks()
+    time_left = GAME_DURATION
+    game_over = False
+
     pygame.mouse.set_visible(False)
 
     running = True
@@ -166,16 +174,21 @@ def main ():
 
         current_time = pygame.time.get_ticks()
         mouse_pos = pygame.mouse.get_pos()
+        elasped_time = (current_time - start_time) // 1000
+        time_left = max(0, GAME_DURATION - elasped_time)
+
+        if time_left ==0: 
+            game_over = True
 
         for event in pygame.event.get():
             if event.type ==pygame.QUIT:
                 running = False
             if event.type ==pygame.MOUSEBUTTONDOWN:
-                if event.button == 1:
+                if event.button == 1 and not game_over:
                     points = handle_click(holes, mouse_pos)
                     score += points
 
-        if current_time >= next_spawn_time:
+        if not game_over and current_time >= next_spawn_time:
             spawn_mole(holes)
             next_spawn_time = current_time + random.randint(MIN_SPAWN_DELAY,MAX_SPAWN_DELAY)
 
@@ -190,7 +203,7 @@ def main ():
             elif current_time - hole["spawn_time"] >= hole["lifetime"]:
                 hole["mole_type"] = None
         
-        redraw_window(screen, images, holes, mouse_pos, score, font)
+        redraw_window(screen, images, holes, mouse_pos, score, font, time_left)
 
     pygame.mouse.set_visible(True)
     pygame.quit()
