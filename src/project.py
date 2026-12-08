@@ -80,9 +80,9 @@ def spawn_mole(holes):
 
     hole = random.choice(available_holes)
 
-    # Regular, good, and bad mole has a 70%, 20%, and 10% chance of spawning.
+    # Regular, good, and bad mole has a 45%, 20%, and 35% chance of spawning.
     mole_type = random.choices(
-        ["mole", "goodmole", "badmole"], weights=[70, 20, 10])[0]
+        ["mole", "goodmole", "badmole"], weights=[45, 20, 35])[0]
 
     hole["mole_type"] = mole_type
     hole["hit"] = False
@@ -148,7 +148,7 @@ def redraw_window(screen, images, holes, mouse_pos, score, font, time_left, game
         screen.blit(game_over_text, game_over_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 50)))
         screen.blit(final_score_text, final_score_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 30)))
 
-        restart_text = font.render("Press Space to Play Again", True, (255, 255, 255))
+        restart_text = font.render("Press SPACE to Play Again", True, (255, 255, 255))
         screen.blit(restart_text, restart_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 100)))
 
     pygame.display.flip()
