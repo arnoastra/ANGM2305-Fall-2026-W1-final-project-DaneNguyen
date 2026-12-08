@@ -120,6 +120,10 @@ def redraw_window(screen, images, holes, mouse_pos, score, font, time_left, game
         final_score_text = font.render(f"Final Score:{score}", True, (255, 255, 255))
         screen.blit(game_over_text, game_over_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 50)))
         screen.blit(final_score_text, final_score_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 30)))
+
+        restart_text = font.render("Press Space to Play Again", True, (255, 255, 255))
+        screen.blit(restart_text, restart_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 100)))
+
     pygame.display.flip()
 
 def handle_click(holes, mouse_pos):
@@ -192,6 +196,14 @@ def main ():
                 if event.button == 1 and not game_over:
                     points = handle_click(holes, mouse_pos)
                     score += points
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_SPACE and game_over:
+                    score = 0
+                    start_time = current_time
+                    time_left = GAME_DURATION
+                    game_over = False
+                    holes = create_holes(images)
+                    next_spawn_time = current_time + random.randint(MIN_SPAWN_DELAY, MAX_SPAWN_DELAY)
 
         if not game_over and current_time >= next_spawn_time:
             spawn_mole(holes)
