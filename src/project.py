@@ -7,6 +7,7 @@ FPS = 60
 
 ROOT = Path(__file__).resolve().parent.parent
 IMAGE_DIR = ROOT/"assets"/"images"
+SOUND_DIR = ROOT/"assets"/"sounds"
 
 def load_image(filename, size):
     path = IMAGE_DIR / filename
@@ -34,10 +35,16 @@ def load_images():
         "badmole": load_image("badmole.png", (90, 90)),
         "badmole_hit": load_image("badmole_hit.png", (90, 90)),
 
-        "mallet": load_image("mallet.png", (75, 90)),
-    }
+        "mallet": load_image("mallet.png", (75, 90)),}
 
     return images
+
+def load_sounds():
+    sounds = {"mole": pygame.mixer.Sound(str(SOUND_DIR / "mole_sound.mp3")),
+              "goodmole": pygame.mixer.Sound(str(SOUND_DIR / "goodmole_sound.mp3")),
+              "badmole": pygame.mixer.Sound(str(SOUND_DIR / "badmole_sound.mp3"))}
+
+    return sounds
 
 def create_holes(images):
     holes = []
@@ -48,25 +55,19 @@ def create_holes(images):
     for row in rows:
         for column in columns:
             hole_image = images["hole"]
-            hole_rect = hole_image.get_rect(
-                center=(column, row + 25)
-            )
+            hole_rect = hole_image.get_rect(center=(column, row + 25))
 
             holes.append({
                 "rect": hole_rect,
                 "mole_type": None,
                 "hit": False,
                 "hit_timer": 0,
-                "spawn_time": 0,
-            })
+                "spawn_time": 0,})
 
     return holes
 
 def spawn_mole(holes):
-    available_holes = [
-        hole for hole in holes
-        if hole["mole_type"] is None
-    ]
+    available_holes = [hole for hole in holes if hole["mole_type"] is None]
 
     if not available_holes:
         return
@@ -74,9 +75,7 @@ def spawn_mole(holes):
     hole = random.choice(available_holes)
 
     mole_type = random.choices(
-        ["mole", "goodmole", "badmole"],
-        weights=[70, 20, 10]
-    )[0]
+        ["mole", "goodmole", "badmole"], weights=[70, 20, 10])[0]
 
     hole["mole_type"] = mole_type
     hole["hit"] = False
@@ -126,7 +125,7 @@ def redraw_window(screen, images, holes, mouse_pos, score, font, time_left, game
 
     pygame.display.flip()
 
-def handle_click(holes, mouse_pos):
+def handle_click(holes, mouse_pos, sounds):
     for hole in holes:
         if hole["mole_type"] is None:
             continue
@@ -140,7 +139,9 @@ def handle_click(holes, mouse_pos):
         if mole_rect.collidepoint(mouse_pos):
             hole["hit"] = True
             hole["hit_timer"] = pygame.time.get_ticks()
-            
+
+            sounds[hole["mole_type"]].play()
+
             if hole["mole_type"] == "mole":
                 return 1
             elif hole["mole_type"] == "goodmole":
@@ -152,11 +153,18 @@ def handle_click(holes, mouse_pos):
 
 def main ():
     pygame.init()
+    pygame.mixer.init()
     pygame.display.set_caption("Whack A Mole")
     screen = pygame.display.set_mode((WIDTH,HEIGHT))
 
     clock = pygame.time.Clock()
     images = load_images()
+
+    sounds = load_sounds()
+    pygame.mixer.music.load(str(SOUND_DIR / "music.mp3"))
+    pygame.mixer.music.set_volume(0.3)
+    pygame.mixer.music.play(-1)
+
     holes = create_holes(images)
     score = 0
     font = pygame.font.Font(None,40)
@@ -194,7 +202,7 @@ def main ():
                 running = False
             if event.type ==pygame.MOUSEBUTTONDOWN:
                 if event.button == 1 and not game_over:
-                    points = handle_click(holes, mouse_pos)
+                    points = handle_click(holes, mouse_pos, sounds)
                     score += points
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE and game_over:
