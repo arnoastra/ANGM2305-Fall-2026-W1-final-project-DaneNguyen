@@ -2,18 +2,23 @@ import pygame
 from pathlib import Path
 import random
 
+# Game window dimensions and frame rate
 WIDTH, HEIGHT = 700, 800
 FPS = 60
 
+# Locate my assets for images and sound 
 ROOT = Path(__file__).resolve().parent.parent
 IMAGE_DIR = ROOT/"assets"/"images"
 SOUND_DIR = ROOT/"assets"/"sounds"
 
+#Load, crop, and resize my image assets.
 def load_image(filename, size):
     path = IMAGE_DIR / filename
 
+    # Preserve PNG transparency so sprites can blend into the background
     image = pygame.image.load(str(path)).convert_alpha()
 
+    # Remove extra transparent space before resizing the sprite
     bounds = image.get_bounding_rect()
     image = image.subsurface(bounds).copy()
 
@@ -22,6 +27,7 @@ def load_image(filename, size):
     return image
 
 
+# Load the hole, mallet, and my mole, good mole, bad mole, and the versions of the moles getting hit.
 def load_images():
     images = {
         "hole": load_image("hole.png", (150, 48)),
@@ -39,6 +45,7 @@ def load_images():
 
     return images
 
+# Match my sound effects for each mole getting hit.
 def load_sounds():
     sounds = {"mole": pygame.mixer.Sound(str(SOUND_DIR / "mole_sound.mp3")),
               "goodmole": pygame.mixer.Sound(str(SOUND_DIR / "goodmole_sound.mp3")),
@@ -46,6 +53,7 @@ def load_sounds():
 
     return sounds
 
+# Create a 3x3 grid of holes for the game window.
 def create_holes(images):
     holes = []
 
@@ -57,23 +65,22 @@ def create_holes(images):
             hole_image = images["hole"]
             hole_rect = hole_image.get_rect(center=(column, row + 25))
 
-            holes.append({
-                "rect": hole_rect,
-                "mole_type": None,
-                "hit": False,
-                "hit_timer": 0,
-                "spawn_time": 0,})
+            # Store the position and current state of each mole.
+            holes.append({"rect": hole_rect, "mole_type": None, "hit": False, "hit_timer": 0, "spawn_time": 0,})
 
     return holes
 
+# Spawn a random mole in one of the empty holes.
 def spawn_mole(holes):
     available_holes = [hole for hole in holes if hole["mole_type"] is None]
 
+    # Skip spawning if every hole is occupied with a mole.
     if not available_holes:
         return
 
     hole = random.choice(available_holes)
 
+    # Regular, good, and bad mole has a 70%, 20%, and 10% chance of spawning.
     mole_type = random.choices(
         ["mole", "goodmole", "badmole"], weights=[70, 20, 10])[0]
 
@@ -190,7 +197,7 @@ def main ():
     score = 0
     font = pygame.font.Font(None,40)
 
-    GAME_DURATION = 3
+    GAME_DURATION = 30
     start_time = pygame.time.get_ticks()
     time_left = GAME_DURATION
     game_over = False
