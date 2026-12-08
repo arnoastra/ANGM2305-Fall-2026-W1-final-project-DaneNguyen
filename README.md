@@ -1,7 +1,7 @@
 # ANGM2305-Fall-2026-W1-final-project-DaneNguyen: Whack A Mole
 
 ## Demo
-Demo Video: <>
+Demo Video: <https://youtu.be/jwgxeK82kGQ>
 
 ## GitHub Repository
 GitHub Repo: <https://github.com/arnoastra/ANGM2305-Fall-2026-W1-final-project-DaneNguyen>
